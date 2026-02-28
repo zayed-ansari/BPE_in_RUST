@@ -40,6 +40,24 @@ fn merge_vocab(
  
 }
 
+fn tokenize(text: &str, merges: &Vec<(String, String)>) -> Vec<String> {
+	let mut tokens: Vec<String> = text.chars().map(|c| c.to_string()).collect();
+	tokens.push("</w>".to_string());
+
+	for merge in merges {
+		let mut i = 0;
+		while i < tokens.len() - 1 {
+			if tokens[i] == merge.0 && tokens[i+1] == merge.1 {
+				tokens[i] = format!("{}{}", merge.0, merge.1);
+				tokens.remove(i+1);
+
+			}else{
+				i+=1;
+			}
+		}
+	}
+	tokens
+}
 fn main() {
 	// Test text -> small corpus
     let text = "low low low low low lower lower newest newest newest newest newest newest widest widest widest";
@@ -54,21 +72,36 @@ fn main() {
 		*vocab.entry(chars).or_insert(0) += 1;
 
 } 
-	println!("Initial vocab:");
+	let num_merges = 10;
+	let mut merges: Vec<(String, String)> = Vec::new();
+
+	for i in 0..num_merges{
+
+		let pairs = get_status(&vocab);
+		if pairs.is_empty() {break; }
+
+		let best = pairs.iter().max_by_key(|x| x.1).unwrap().0.clone();
+		println!("Merge {}: {:?}", i+1, best);
+		vocab = merge_vocab(&best, &vocab);
+		merges.push(best);
+	}
+
+	println!("\nFinal vocab:");
 	for (word, freq) in &vocab {
 		println!(" {:?} : {}", word, freq);
+
 	}
-	
-	let pairs = get_status(&vocab);
-	println!("Most common pairs:");
-	let mut pairs_vec: Vec<_> = pairs.iter().collect();
-	pairs_vec.sort_by(|a, b| b.1.cmp(a.1));
-	for (pair, count) in pairs_vec.iter().take(5) {
-		println!("{:?} -> {}", pair, count);
-	
-}
 
+	println!("\nLearned merges:");
+	for (i, merge) in merges.iter().enumerate() {
+		println!(" {}: {:?}", i+1, merge);
+	}
 
-
+	println!("\nTokenizing new words:");
+	let test_words = vec!["low", "lowest", "newer"];
+	for word in test_words {
+		let tokens = tokenize(word, &merges);
+		println!(" '{}' -> {:?}", word, tokens);
+	}
 
 }
