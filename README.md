@@ -1,6 +1,6 @@
 # BPE Tokenizer in Rust
 
-The same subword tokenization algorithm used by GPT — built from scratch in Rust.
+The same subword tokenization algorithm used by GPT, built from scratch in Rust.
 
 ## What it does
 Learns to merge frequent character pairs from a corpus, then uses those merges to tokenize unseen words into meaningful subword units.
